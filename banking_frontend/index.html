@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+
+<div class="flex h-screen">
+
+  <!-- Sidebar -->
+  <aside class="w-64 bg-gray-900 text-white flex flex-col">
+    <div class="p-4 text-2xl font-bold border-b border-gray-700">Bank Admin</div>
+    <nav class="flex-1 p-4 space-y-2">
+      <button onclick="showPage('dashboard')" class="w-full text-left p-2 hover:bg-gray-700 rounded">Dashboard</button>
+      <button onclick="showPage('users')" class="w-full text-left p-2 hover:bg-gray-700 rounded">Users</button>
+      <button onclick="showPage('transactions')" class="w-full text-left p-2 hover:bg-gray-700 rounded">Transactions</button>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 flex flex-col">
+
+    <!-- Topbar -->
+    <div class="bg-white shadow p-4 flex justify-between items-center">
+      <h1 class="text-xl font-bold">Admin Dashboard</h1>
+
+      <div class="relative">
+        <button onclick="toggleProfileMenu()" class="flex items-center space-x-2">
+          <div class="w-8 h-8 bg-gray-300 rounded-full"></div>
+          <span>Admin</span>
+        </button>
+
+        <div id="profileMenu" class="hidden absolute right-0 mt-2 w-40 bg-white shadow rounded">
+          <button onclick="showPage('profile')" class="block w-full text-left px-4 py-2 hover:bg-gray-100">Profile</button>
+          <button onclick="logout()" class="block w-full text-left px-4 py-2 hover:bg-gray-100 text-red-500">Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex-1 p-6 overflow-y-auto">
+
+      <!-- Dashboard -->
+      <section id="dashboard" class="page">
+        <h1 class="text-2xl font-bold mb-4">Dashboard</h1>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white p-4 rounded shadow">Total Users<br><span class="text-xl font-bold">1,245</span></div>
+          <div class="bg-white p-4 rounded shadow">Transactions<br><span class="text-xl font-bold">8,920</span></div>
+          <div class="bg-white p-4 rounded shadow">Pending<br><span class="text-xl font-bold">32</span></div>
+        </div>
+      </section>
+
+      <!-- Profile -->
+      <section id="profile" class="page hidden">
+        <h1 class="text-2xl font-bold mb-4">Edit Profile</h1>
+        <div class="bg-white p-6 rounded shadow max-w-lg">
+          <div class="mb-4">
+            <label class="block mb-1">Name</label>
+            <input type="text" value="Admin User" class="w-full border p-2 rounded">
+          </div>
+          <div class="mb-4">
+            <label class="block mb-1">Email</label>
+            <input type="email" value="admin@mail.com" class="w-full border p-2 rounded">
+          </div>
+          <div class="mb-4">
+            <label class="block mb-1">Password</label>
+            <input type="password" placeholder="New password" class="w-full border p-2 rounded">
+          </div>
+          <button class="bg-blue-600 text-white px-4 py-2 rounded">Save Changes</button>
+        </div>
+      </section>
+
+      <!-- Users -->
+      <section id="users" class="page hidden">
+        <h1 class="text-2xl font-bold mb-4">Users</h1>
+        <table class="w-full bg-white rounded shadow">
+          <thead class="bg-gray-200">
+            <tr>
+              <th class="p-2">Name</th>
+              <th>Email</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="p-2">John Doe</td>
+              <td>john@mail.com</td>
+              <td>Active</td>
+              <td>
+                <button class="bg-red-500 text-white px-2 py-1 rounded">Freeze</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Transactions -->
+      <section id="transactions" class="page hidden">
+        <div class="flex justify-between items-center mb-4">
+          <h1 class="text-2xl font-bold">Transactions</h1>
+          <button onclick="showPage('addTransaction')" class="bg-green-600 text-white px-4 py-2 rounded">+ Add</button>
+        </div>
+
+        <!-- Filters -->
+        <div class="mb-4 flex space-x-2">
+          <button onclick="filterTransactions('all')" class="filter-btn bg-blue-600 text-white px-3 py-1 rounded">All</button>
+          <button onclick="filterTransactions('incoming')" class="filter-btn bg-gray-200 px-3 py-1 rounded">Incoming</button>
+          <button onclick="filterTransactions('outgoing')" class="filter-btn bg-gray-200 px-3 py-1 rounded">Outgoing</button>
+          <button onclick="filterTransactions('pending')" class="filter-btn bg-gray-200 px-3 py-1 rounded">Pending</button>
+        </div>
+
+        <table class="w-full bg-white rounded shadow">
+          <thead class="bg-gray-200">
+            <tr>
+              <th class="p-2">Reference</th>
+              <th>Amount</th>
+              <th>Type</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="transactionTable"></tbody>
+        </table>
+      </section>
+
+      <!-- Add Transaction -->
+      <section id="addTransaction" class="page hidden">
+        <h1 class="text-2xl font-bold mb-4">Add Transaction</h1>
+        <div class="bg-white p-6 rounded shadow max-w-lg">
+
+          <div class="mb-4">
+            <label class="block mb-1">Select User</label>
+            <select class="w-full border p-2 rounded">
+              <option>John Doe</option>
+              <option>Jane Smith</option>
+            </select>
+          </div>
+
+          <div class="mb-4">
+            <label class="block mb-1">Transaction Type</label>
+            <select class="w-full border p-2 rounded">
+              <option>Incoming</option>
+              <option>Outgoing</option>
+            </select>
+          </div>
+
+          <div class="mb-4">
+            <label class="block mb-1">Amount</label>
+            <input type="number" class="w-full border p-2 rounded">
+          </div>
+
+          <div class="mb-4">
+            <label class="block mb-1">Status</label>
+            <select class="w-full border p-2 rounded">
+              <option>Pending</option>
+              <option>Success</option>
+            </select>
+          </div>
+
+          <div class="flex space-x-2">
+            <button onclick="showPage('transactions')" class="bg-gray-400 text-white px-4 py-2 rounded">Cancel</button>
+            <button class="bg-blue-600 text-white px-4 py-2 rounded">Create</button>
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script>
+const transactions = [
+  { ref: 'TX1001', amount: '$500', type: 'incoming', status: 'success' },
+  { ref: 'TX1002', amount: '$200', type: 'outgoing', status: 'success' },
+  { ref: 'TX1003', amount: '$300', type: 'outgoing', status: 'pending' },
+  { ref: 'TX1004', amount: '$150', type: 'incoming', status: 'pending' }
+];
+
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+  document.getElementById(pageId).classList.remove('hidden');
+}
+
+function toggleProfileMenu() {
+  document.getElementById('profileMenu').classList.toggle('hidden');
+}
+
+function logout() {
+  alert('Logging out...');
+}
+
+function renderTransactions(filter = 'all') {
+  let rows = '';
+
+  transactions
+    .filter(tx => {
+      if (filter === 'all') return true;
+      if (filter === 'pending') return tx.status === 'pending';
+      return tx.type === filter;
+    })
+    .forEach(tx => {
+      rows += `
+        <tr>
+          <td class="p-2">${tx.ref}</td>
+          <td>${tx.amount}</td>
+          <td>${tx.type}</td>
+          <td>${tx.status}</td>
+        </tr>
+      `;
+    });
+
+  document.getElementById('transactionTable').innerHTML = rows;
+}
+
+function filterTransactions(type) {
+  document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('bg-blue-600','text-white'));
+  event.target.classList.add('bg-blue-600','text-white');
+  renderTransactions(type);
+}
+
+renderTransactions();
+</script>
+
+</body>
+</html>
